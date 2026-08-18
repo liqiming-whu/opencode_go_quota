@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "toolpkg_id": "opencode_go_quota",
+  "version": "0.2.0",
+  "author": ["Operit Dev"],
+  "main": "dist/main.js",
+  "display_name": {
+    "zh": "OpenCode Go额度提醒",
+    "en": "OpenCode Go Quota Watch",
+    "default": "OpenCode Go Quota Watch"
+  },
+  "description": {
+    "zh": "OpenCode Go额度面板与提醒：显示5小时、周、月配额，在系统提示词中注入额度快照，并按阈值和频率提醒。API Key仅保存在本机。",
+    "en": "OpenCode Go quota dashboard and reminders with prompt injection, thresholds and configurable reminder frequency. The API key stays on-device."
+  },
+  "enabled_by_default": true,
+  "subpackages": [
+    {
+      "id": "opencode_go_quota_tools",
+      "entry": "dist/packages/opencode_go_quota.js",
+      "enabled_by_default": true,
+      "display_name": {
+        "zh": "OpenCode Go额度工具集",
+        "en": "OpenCode Go Quota Tools"
+      },
+      "description": {
+        "zh": "查询OpenCode Go额度、管理本机API Key及提醒配置。",
+        "en": "Query OpenCode Go quota and manage the local API key and reminder settings."
+      }
+    }
+  ]
+}
