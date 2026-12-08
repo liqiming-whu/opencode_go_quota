@@ -1,12 +1,8 @@
 import type { QuotaConfig } from "./config.js";
-import { WINDOW_LABELS, WINDOW_LIMITS, highestUsage, type QuotaSnapshot, type WindowKey } from "./quota.js";
+import { WINDOW_LABELS, highestUsage, type QuotaSnapshot, type WindowKey } from "./quota.js";
 
 function pct(value: number): string {
   return `${Math.round(value * 10) / 10}%`;
-}
-
-function money(value: number): string {
-  return `$${value.toFixed(2)}`;
 }
 
 function localTime(iso: string): string {
@@ -31,8 +27,7 @@ export function buildQuotaInjection(snapshot: QuotaSnapshot, config: QuotaConfig
   ];
   for (const key of keys) {
     const window = snapshot.windows[key];
-    const spent = WINDOW_LIMITS[key] * window.usagePercent / 100;
-    lines.push(`${WINDOW_LABELS[key]}: 已用 ${pct(window.usagePercent)}，剩余 ${pct(window.percentRemaining)}，估算 ${money(spent)} / ${money(WINDOW_LIMITS[key])}，重置 ${localTime(window.resetTimeIso)}`);
+    lines.push(`${WINDOW_LABELS[key]}: 已用 ${pct(window.usagePercent)}，剩余 ${pct(window.percentRemaining)}${window.status === "rate-limited" ? "（额度已用尽）" : ""}，重置 ${localTime(window.resetTimeIso)}`);
   }
   if (needRemind) {
     const values = {

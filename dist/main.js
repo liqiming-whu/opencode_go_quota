@@ -3,31 +3,24 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.OPENCODE_GO_QUOTA_ROUTE = void 0;
 exports.registerToolPkg = registerToolPkg;
 exports.onSystemPromptCompose = onSystemPromptCompose;
 const index_ui_js_1 = __importDefault(require("./ui/opencode_go_quota/index.ui.js"));
 const config_js_1 = require("./shared/config.js");
 const quota_js_1 = require("./shared/quota.js");
 const injection_js_1 = require("./shared/injection.js");
-exports.OPENCODE_GO_QUOTA_ROUTE = "toolpkg:opencode_go_quota:ui:opencode_go_quota";
+const quota_float_ui_js_1 = __importDefault(require("./ui/quota-float.ui.js"));
+const quota_window_js_1 = require("./ui/quota-window.js");
 let hookQueue = Promise.resolve();
 function registerToolPkg() {
-    ToolPkg.registerUiRoute({
-        id: "opencode_go_quota",
-        route: exports.OPENCODE_GO_QUOTA_ROUTE,
-        runtime: "compose_dsl",
-        screen: index_ui_js_1.default,
-        params: {},
-        title: { zh: "OpenCode Go额度提醒", en: "OpenCode Go Quota Watch" },
+    // Operit uses a toolbox UI module for both the toolbox and the plugin details config card.
+    ToolPkg.registerToolboxUiModule({
+        id: "opencode_go_quota", runtime: "compose_dsl", screen: index_ui_js_1.default, params: {},
+        title: { zh: "OpenCode Go 额度与设置", en: "OpenCode Go Usage & Settings" },
     });
-    ToolPkg.registerNavigationEntry({
-        id: "opencode_go_quota_entry",
-        route: exports.OPENCODE_GO_QUOTA_ROUTE,
-        surface: "main_sidebar_plugins",
-        title: { zh: "OpenCode Go额度提醒", en: "OpenCode Go Quota Watch" },
-        icon: "DataUsage",
-        order: 130,
+    ToolPkg.registerUiRoute({
+        id: "quota_float", route: quota_window_js_1.WINDOW_ROUTE, runtime: "compose_dsl", screen: quota_float_ui_js_1.default, params: {},
+        title: { zh: "Go 额度悬浮窗", en: "Go quota overlay" },
     });
     ToolPkg.registerSystemPromptComposeHook({
         id: "opencode_go_quota_inject",

@@ -1,27 +1,21 @@
-import sidebarUI from "./ui/opencode_go_quota/index.ui.js";
+import quotaScreen from "./ui/opencode_go_quota/index.ui.js";
 import { loadConfig, readReminderState, writeReminderState } from "./shared/config.js";
 import { getQuotaSnapshot, highestUsage } from "./shared/quota.js";
 import { buildQuotaInjection } from "./shared/injection.js";
 
-export const OPENCODE_GO_QUOTA_ROUTE = "toolpkg:opencode_go_quota:ui:opencode_go_quota";
+import floatUI from "./ui/quota-float.ui.js";
+import { WINDOW_ROUTE } from "./ui/quota-window.js";
 let hookQueue: Promise<void> = Promise.resolve();
 
 export function registerToolPkg(): boolean {
-  ToolPkg.registerUiRoute({
-    id: "opencode_go_quota",
-    route: OPENCODE_GO_QUOTA_ROUTE,
-    runtime: "compose_dsl",
-    screen: sidebarUI,
-    params: {},
-    title: { zh: "OpenCode Go额度提醒", en: "OpenCode Go Quota Watch" },
+  // Operit uses a toolbox UI module for both the toolbox and the plugin details config card.
+  ToolPkg.registerToolboxUiModule({
+    id: "opencode_go_quota", runtime: "compose_dsl", screen: quotaScreen, params: {},
+    title: { zh: "OpenCode Go 额度与设置", en: "OpenCode Go Usage & Settings" },
   });
-  ToolPkg.registerNavigationEntry({
-    id: "opencode_go_quota_entry",
-    route: OPENCODE_GO_QUOTA_ROUTE,
-    surface: "main_sidebar_plugins",
-    title: { zh: "OpenCode Go额度提醒", en: "OpenCode Go Quota Watch" },
-    icon: "DataUsage",
-    order: 130,
+  ToolPkg.registerUiRoute({
+    id: "quota_float", route: WINDOW_ROUTE, runtime: "compose_dsl", screen: floatUI, params: {},
+    title: { zh: "Go 额度悬浮窗", en: "Go quota overlay" },
   });
   ToolPkg.registerSystemPromptComposeHook({
     id: "opencode_go_quota_inject",

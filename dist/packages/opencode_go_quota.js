@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.clear_api_key = exports.save_settings = exports.save_api_key = exports.get_config = exports.query_quota = void 0;
+exports.clear_api_key = exports.set_float_mode = exports.save_settings = exports.save_api_key = exports.get_config = exports.query_quota = void 0;
 exports.main = main;
 /* METADATA
 {
@@ -20,6 +20,7 @@ exports.main = main;
       { "name": "min_check_interval_minutes", "description": "最小刷新间隔分钟", "type": "number", "required": true },
       { "name": "custom_reminder_text", "description": "自定义提醒模板", "type": "string", "required": false }
     ] },
+    { "name": "set_float_mode", "description": "设置悬浮窗是否只显示 5 小时用量，不改变提醒或 Key。", "parameters": [{ "name": "rolling_only", "description": "true 仅显示 5 小时，false 显示全部三个窗口", "type": "boolean", "required": true }] },
     { "name": "clear_api_key", "description": "清除新配置中的API Key；旧配置不会被删除。", "parameters": [] }
   ]
 }
@@ -38,6 +39,7 @@ async function getConfig() {
         updated_at: config.updatedAt,
         config_path: config_js_1.CONFIG_PATH,
         settings: {
+            floating_rolling_only: await (0, config_js_1.readFloatMode)(),
             enabled: config.enabled,
             usage_threshold_percent: config.usageThresholdPercent,
             remind_every_n_turns: config.remindEveryNTurns,
@@ -96,6 +98,15 @@ const save_api_key = (params) => wrap(saveApiKey, params);
 exports.save_api_key = save_api_key;
 const save_settings = (params) => wrap(saveSettings, params);
 exports.save_settings = save_settings;
+const set_float_mode = (params) => wrap(async (p) => {
+    const value = p?.rolling_only;
+    if (![true, false, 'true', 'false'].includes(value))
+        return { success: false, error: 'rolling_only 必须为布尔值' };
+    const rollingOnly = value === true || value === 'true';
+    await (0, config_js_1.writeFloatMode)(rollingOnly);
+    return { success: true, floating_rolling_only: rollingOnly };
+}, params);
+exports.set_float_mode = set_float_mode;
 const clear_api_key = (params) => wrap(clearKey, params);
 exports.clear_api_key = clear_api_key;
 async function main() {

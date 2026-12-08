@@ -5,9 +5,6 @@ const quota_js_1 = require("./quota.js");
 function pct(value) {
     return `${Math.round(value * 10) / 10}%`;
 }
-function money(value) {
-    return `$${value.toFixed(2)}`;
-}
 function localTime(iso) {
     const date = new Date(iso);
     if (!Number.isFinite(date.getTime()))
@@ -30,8 +27,7 @@ function buildQuotaInjection(snapshot, config, needRemind) {
     ];
     for (const key of keys) {
         const window = snapshot.windows[key];
-        const spent = quota_js_1.WINDOW_LIMITS[key] * window.usagePercent / 100;
-        lines.push(`${quota_js_1.WINDOW_LABELS[key]}: 已用 ${pct(window.usagePercent)}，剩余 ${pct(window.percentRemaining)}，估算 ${money(spent)} / ${money(quota_js_1.WINDOW_LIMITS[key])}，重置 ${localTime(window.resetTimeIso)}`);
+        lines.push(`${quota_js_1.WINDOW_LABELS[key]}: 已用 ${pct(window.usagePercent)}，剩余 ${pct(window.percentRemaining)}${window.status === "rate-limited" ? "（额度已用尽）" : ""}，重置 ${localTime(window.resetTimeIso)}`);
     }
     if (needRemind) {
         const values = {

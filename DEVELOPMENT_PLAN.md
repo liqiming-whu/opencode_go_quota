@@ -1,6 +1,6 @@
 # 开发计划
 
-## 目标
+## v0.2.0 原始目标
 
 将已安装的 `opencode_go_usage` 重构为 `opencode_go_quota`，插件名称更新为“OpenCode Go额度提醒”，保留额度查询并新增提示词注入和阈值提醒。
 
@@ -13,7 +13,7 @@
 - 查询失败不阻塞对话，不泄露 API Key，不覆盖旧缓存。
 - 编译、测试、打包、烧录、重启后 UI 和真实 Hook 均通过。
 
-## 当前状态
+## v0.2.0 阶段记录
 
 - [x] 核对已安装 v0.1.0 包结构、额度 API 和旧配置格式。
 - [x] 核对 DeepSeek Balance Watch 的 Prompt Hook、阈值和提醒状态设计。
@@ -22,3 +22,8 @@
 - [x] 实现注入与提醒 Hook。
 - [x] TypeScript、JS语法和模拟API/Hook/UI测试通过。
 - [ ] ToolPkg烧录、旧包禁用和重启后实机验证。
+
+## v0.3.3 实机验收
+- 2026-12-08：用户确认 v0.3.3 实机测试通过：先打开悬浮窗，再切换仅 5 小时，百分比不再截断。
+- 本版改用工具箱 / 插件详情配置入口；不注册主侧边栏。
+- 验收包：`opencode-go-quota-v0.3.3.toolpkg`，SHA-256：`b8cad4a8b4befc2deef8309cada5a0178a09148de4212bc3a6ba5d3aa2af49c1`。

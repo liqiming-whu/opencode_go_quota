@@ -82,6 +82,14 @@ async function atomicWriteJson(path: string, value: unknown): Promise<void> {
   }
 }
 
+// Keep presentation preferences separate: toggling the overlay never writes the API key.
+const FLOAT_VIEW_PATH = `${PLUGIN_DIR}/float-view.json`;
+export async function readFloatMode(): Promise<boolean> {
+  return (await readJson(FLOAT_VIEW_PATH))?.rollingOnly === true;
+}
+export async function writeFloatMode(rollingOnly: boolean): Promise<void> {
+  await atomicWriteJson(FLOAT_VIEW_PATH, { rollingOnly });
+}
 export async function loadConfig(): Promise<QuotaConfig> {
   const current = await readJson(CONFIG_PATH);
   if (current) return normalizeConfig(current);

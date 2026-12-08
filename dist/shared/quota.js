@@ -1,25 +1,25 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.WINDOW_LIMITS = exports.WINDOW_LABELS = void 0;
+exports.WINDOW_LABELS = void 0;
 exports.getQuotaSnapshot = getQuotaSnapshot;
 exports.highestUsage = highestUsage;
 const config_js_1 = require("./config.js");
-const USAGE_URL = "https://opencode.ai/zen/go/v1/usage";
+const USAGE_URL = "https://opencode.ai/inference/go/v1/usage";
 const CACHE_PATH = `${config_js_1.PLUGIN_DIR}/quota-cache.json`;
 const WINDOW_ORDER = ["rolling", "weekly", "monthly"];
 let memoryCache = null;
 let quotaQueue = Promise.resolve();
 function parseWindow(value) {
-    if (!value || typeof value !== "object" || value.status !== "ok")
-        throw new Error("window missing or status not ok");
-    const percent = Number(value.percent);
-    if (!Number.isFinite(percent) || percent < 0 || percent > 100)
+    if (!value || typeof value !== "object" || (value.status !== "ok" && value.status !== "rate-limited"))
+        throw new Error("window missing or unknown status");
+    const percent = value.percent;
+    if (!Number.isInteger(percent) || percent < 0 || percent > 100)
         throw new Error("percent must be 0-100");
-    const reset = Date.parse(String(value.resetsAt || ""));
+    const reset = typeof value.resetsAt === "string" ? Date.parse(value.resetsAt) : NaN;
     if (!Number.isFinite(reset))
         throw new Error("reset timestamp invalid");
     return {
-        status: "ok",
+        status: value.status,
         usagePercent: percent,
         percentRemaining: Math.max(0, 100 - percent),
         resetTimeIso: new Date(reset).toISOString(),
@@ -44,9 +44,9 @@ async function readCache() {
         const raw = await Tools.Files.read(CACHE_PATH);
         const parsed = JSON.parse(typeof raw === "string" ? raw : String(raw?.content || ""));
         const windows = normalizePayload({ usage: {
-                rolling: { status: "ok", percent: parsed.windows?.rolling?.usagePercent, resetsAt: parsed.windows?.rolling?.resetTimeIso },
-                weekly: { status: "ok", percent: parsed.windows?.weekly?.usagePercent, resetsAt: parsed.windows?.weekly?.resetTimeIso },
-                monthly: { status: "ok", percent: parsed.windows?.monthly?.usagePercent, resetsAt: parsed.windows?.monthly?.resetTimeIso },
+                rolling: { status: parsed.windows?.rolling?.status, percent: parsed.windows?.rolling?.usagePercent, resetsAt: parsed.windows?.rolling?.resetTimeIso },
+                weekly: { status: parsed.windows?.weekly?.status, percent: parsed.windows?.weekly?.usagePercent, resetsAt: parsed.windows?.weekly?.resetTimeIso },
+                monthly: { status: parsed.windows?.monthly?.status, percent: parsed.windows?.monthly?.usagePercent, resetsAt: parsed.windows?.monthly?.resetTimeIso },
             } });
         memoryCache = { success: true, fetchedAt: String(parsed.fetchedAt || ""), fromCache: true, windows };
         return memoryCache;
@@ -141,4 +141,3 @@ exports.WINDOW_LABELS = {
     weekly: "本周",
     monthly: "本月",
 };
-exports.WINDOW_LIMITS = { rolling: 12, weekly: 30, monthly: 60 };

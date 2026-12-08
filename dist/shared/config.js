@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DEFAULT_CONFIG = exports.LEGACY_CONFIG_PATH = exports.STATE_PATH = exports.CONFIG_PATH = exports.PLUGIN_DIR = void 0;
+exports.readFloatMode = readFloatMode;
+exports.writeFloatMode = writeFloatMode;
 exports.loadConfig = loadConfig;
 exports.saveConfig = saveConfig;
 exports.clearApiKey = clearApiKey;
@@ -74,6 +76,14 @@ async function atomicWriteJson(path, value) {
         }
         catch { }
     }
+}
+// Keep presentation preferences separate: toggling the overlay never writes the API key.
+const FLOAT_VIEW_PATH = `${exports.PLUGIN_DIR}/float-view.json`;
+async function readFloatMode() {
+    return (await readJson(FLOAT_VIEW_PATH))?.rollingOnly === true;
+}
+async function writeFloatMode(rollingOnly) {
+    await atomicWriteJson(FLOAT_VIEW_PATH, { rollingOnly });
 }
 async function loadConfig() {
     const current = await readJson(exports.CONFIG_PATH);
